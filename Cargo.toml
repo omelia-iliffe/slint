@@ -30,6 +30,7 @@ members = [
   'examples/todo/rust',
   'examples/todo-mvc/rust',
   'examples/virtual_keyboard/rust',
+  'examples/virtual_keyboard-popup/rust',
   'examples/carousel/rust',
   'demos/energy-monitor',
   'demos/home-automation/rust',

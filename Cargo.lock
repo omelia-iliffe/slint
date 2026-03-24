@@ -11694,6 +11694,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "virtual_keyboard_popup"
+version = "1.16.0"
+dependencies = [
+ "slint",
+ "slint-build",
+]
+
+[[package]]
 name = "vk-parse"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
