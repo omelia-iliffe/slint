@@ -1,0 +1,198 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: MIT
+
+import { LineEdit, Button, VerticalBox } from "std-widgets.slint";
+
+
+struct Data {
+    counter1: int,
+    counter2: int,
+    string: string,
+}
+component Counter inherits Rectangle {
+    in-out property <int> count;
+    in property <string> title;
+    VerticalLayout {
+        alignment: start;
+        padding: 16px;
+        spacing: 8px;
+
+        Text {
+            text: title;
+        }
+
+        HorizontalLayout {
+            padding: 16px;
+            spacing: 8px;
+            alignment: start;
+
+            Button {
+                text: "-";
+
+                clicked => {
+                    count = count - 1
+                }
+            }
+
+            Text {
+                text: count;
+            }
+
+            Button {
+                text: "+";
+
+                clicked => {
+                    count = count + 1
+                }
+            }
+        }
+    }
+}
+
+component CounterPopup inherits Rectangle {
+    in-out property <int> count;
+    property <int> inner_count: count;
+    in property <string> title;
+    Button {
+        text: title + " " + count;
+        clicked => {
+            popup.show();
+        }
+    }
+
+    popup := PopupWindow {
+
+        close-policy: PopupClosePolicy.no-auto-close;
+        Rectangle {
+            background: grey;
+            VerticalLayout {
+                spacing: 8px;
+                padding: 16px;
+                Counter {
+                    title: title;
+                    count <=> inner_count;
+                }
+
+                Button {
+                    text: "Close";
+                    clicked => {
+                        count = inner_count;
+                        popup.close();
+                    }
+                }
+            }
+        }
+    }
+}
+
+component TextPopup inherits Rectangle {
+    in-out property <string> text;
+    property <string> inner_text: text;
+    in property <string> title;
+    Button {
+        text: title + " " + text;
+        clicked => {
+            popup.show();
+        }
+    }
+
+    popup := PopupWindow {
+
+        close-policy: PopupClosePolicy.no-auto-close;
+        Rectangle {
+            background: grey;
+            VerticalLayout {
+                spacing: 8px;
+                padding: 16px;
+                LineEdit {
+                    text <=> inner_text;
+                }
+
+                Button {
+                    text: "Close";
+                    clicked => {
+                        text = inner_text;
+                        popup.close();
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Page1 {
+    in-out property <Data> data;
+
+    VerticalLayout {
+        CounterPopup {
+            title: "Page1";
+            count <=> data.counter1;
+        }
+        Counter {
+            title: "Page1";
+            count <=> data.counter1;
+        }
+        TextPopup {
+            text <=> data.string;
+            title: "Name";
+        }
+                LineEdit {
+                    text <=> data.string;
+                }
+        
+    }
+}
+
+component Page2 {
+    in-out property <Data> data;
+    CounterPopup {
+        title: "Page2";
+        count <=> data.counter2;
+    }
+}
+
+enum Page {
+    Page1,
+    Page2,
+}
+
+ component InnerComponent {
+    in-out property <Data> data;
+    property <Page> current_page;
+
+    // changed data => {
+        // debug(data);
+    // }
+    VerticalLayout {
+        spacing: 8px;
+        padding: 16px;
+        if current_page == Page.Page1: Page1 {
+            data <=> data;
+        }
+        if current_page == Page.Page2: Page2 {
+            data <=> data;
+        }
+        Button {
+            text: "Next Page";
+            clicked => {
+                // debug(data);
+                if current_page == Page.Page1 {
+                    current_page = Page.Page2;
+                } else {
+                    current_page = Page.Page1;
+                }
+            }
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "Virtual Keyboard example";
+    width: 600px;
+    height: 400px;
+    property <Data> data;
+
+    InnerComponent {
+        data <=> data;
+    }
+}

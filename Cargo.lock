@@ -1066,6 +1066,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "bug_minimal"
+version = "1.16.0"
+dependencies = [
+ "serde",
+ "slint",
+ "slint-build",
+]
+
+[[package]]
 name = "built"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

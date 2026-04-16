@@ -1,0 +1,22 @@
+# Copyright © SixtyFPS GmbH <info@slint.dev>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bug_minimal"
+version = "1.16.0"
+authors = ["Slint Developers <info@slint.dev>"]
+edition.workspace = true
+build = "build.rs"
+publish = false
+license = "MIT"
+
+[[bin]]
+path = "main.rs"
+name = "data_bug"
+
+[dependencies]
+serde.workspace = true
+slint = { path = "../../../api/rs/slint", features = ["serde"]}
+
+[build-dependencies]
+slint-build = { path = "../../../api/rs/build" }
