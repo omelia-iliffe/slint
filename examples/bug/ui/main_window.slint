@@ -5,26 +5,26 @@ import { LineEdit, Button, VerticalBox } from "std-widgets.slint";
 
 
 struct Data {
-    counter1: int,
-    counter2: int,
+    counter: int,
     string: string,
 }
+
 component Counter inherits Rectangle {
     in-out property <int> count;
-    in property <string> title;
+    in property <string> label;
     VerticalLayout {
         alignment: start;
         padding: 16px;
         spacing: 8px;
 
-        Text {
-            text: title;
-        }
-
         HorizontalLayout {
             padding: 16px;
             spacing: 8px;
             alignment: start;
+
+            Text {
+                text: label;
+            }
 
             Button {
                 text: "-";
@@ -49,105 +49,44 @@ component Counter inherits Rectangle {
     }
 }
 
-component CounterPopup inherits Rectangle {
-    in-out property <int> count;
-    property <int> inner_count: count;
-    in property <string> title;
-    Button {
-        text: title + " " + count;
-        clicked => {
-            popup.show();
-        }
-    }
-
-    popup := PopupWindow {
-
-        close-policy: PopupClosePolicy.no-auto-close;
-        Rectangle {
-            background: grey;
-            VerticalLayout {
-                spacing: 8px;
-                padding: 16px;
-                Counter {
-                    title: title;
-                    count <=> inner_count;
-                }
-
-                Button {
-                    text: "Close";
-                    clicked => {
-                        count = inner_count;
-                        popup.close();
-                    }
-                }
-            }
-        }
-    }
-}
-
-component TextPopup inherits Rectangle {
-    in-out property <string> text;
-    property <string> inner_text: text;
-    in property <string> title;
-    Button {
-        text: title + " " + text;
-        clicked => {
-            popup.show();
-        }
-    }
-
-    popup := PopupWindow {
-
-        close-policy: PopupClosePolicy.no-auto-close;
-        Rectangle {
-            background: grey;
-            VerticalLayout {
-                spacing: 8px;
-                padding: 16px;
-                LineEdit {
-                    text <=> inner_text;
-                }
-
-                Button {
-                    text: "Close";
-                    clicked => {
-                        text = inner_text;
-                        popup.close();
-                    }
-                }
-            }
-        }
-    }
-}
-
-component Page1 {
+component Page {
     in-out property <Data> data;
+    in-out property <int> counter;
+    in property <string> title;
+    in-out property <string> string;
 
     VerticalLayout {
-        CounterPopup {
-            title: "Page1";
-            count <=> data.counter1;
+        Text {
+            text: title;
+        }
+
+        Counter {
+            label: "struct counter";
+            count <=> data.counter;
         }
         Counter {
-            title: "Page1";
-            count <=> data.counter1;
+            label: "int counter";
+            count <=> counter;
         }
-        TextPopup {
-            text <=> data.string;
-            title: "Name";
-        }
-                LineEdit {
-                    text <=> data.string;
-                }
-        
-    }
-}
 
-component Page2 {
-    in-out property <Data> data;
-    CounterPopup {
-        title: "Page2";
-        count <=> data.counter2;
+        HorizontalLayout {
+            Text {
+                text: "struct text";
+            }
+
+        LineEdit {
+            text <=> data.string;
+        }
+        }
+        HorizontalLayout {
+            Text {
+                text: "string text";
+            }
+
+            LineEdit {
+                text <=> string;
+            }
+        }
     }
 }
 
@@ -156,8 +95,13 @@ enum Page {
     Page2,
 }
 
- component InnerComponent {
+export component MainWindow inherits Window {
+    title: "Data struct bug";
+    width: 600px;
+    height: 400px;
     in-out property <Data> data;
+    property <int> counter;
+    property <string> string;
     property <Page> current_page;
 
     // changed data => {
@@ -166,16 +110,21 @@ enum Page {
     VerticalLayout {
         spacing: 8px;
         padding: 16px;
-        if current_page == Page.Page1: Page1 {
+        if current_page == Page.Page1: Page {
+            title: "page 1";
             data <=> data;
+            counter <=> counter;
+            string <=> string;
         }
-        if current_page == Page.Page2: Page2 {
+        if current_page == Page.Page2: Page {
+            title: "page 2";
             data <=> data;
+            counter <=> counter;
+            string <=> string;
         }
         Button {
             text: "Next Page";
             clicked => {
-                // debug(data);
                 if current_page == Page.Page1 {
                     current_page = Page.Page2;
                 } else {
@@ -183,16 +132,5 @@ enum Page {
                 }
             }
         }
-    }
-}
-
-export component MainWindow inherits Window {
-    title: "Virtual Keyboard example";
-    width: 600px;
-    height: 400px;
-    property <Data> data;
-
-    InnerComponent {
-        data <=> data;
     }
 }
